@@ -49,25 +49,35 @@ exports.deleteExpense= async (req, res, next) => {
     }
 }
 
-exports.downloadExpenseExcel = async (req, res, next) => {
+exports.downloadExpenseExcel = async (req, res) => {
     const userId = req.user.id
     try {
-        const expense = await Expense.find({userId}).sort({date: -1})
-        
-        const data = expense.map(item => ({
+        const expenses = await Expense.find({ userId }).sort({ date: -1 })
+
+        if (expenses.length === 0) {
+            return res.status(404).json({ message: "Nenhuma despesa encontrada para exportar." })
+        }
+
+        const data = expenses.map(item => ({
             Categoria: item.category,
             Valor: item.amount,
-            Data: item.date
+            Data: new Date(item.date).toLocaleDateString("pt-BR", { timeZone: "UTC" })
         }))
 
         const wb = xlsx.utils.book_new()
         const ws = xlsx.utils.json_to_sheet(data)
-        
         xlsx.utils.book_append_sheet(wb, ws, "Despesas")
-        
-        xlsx.writeFile(wb, 'despesas.xlsx')
-        res.download('despesas.xlsx')
+
+        const buffer = xlsx.write(wb, { type: "buffer", bookType: "xlsx" })
+
+        res.setHeader(
+            "Content-Type",
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        )
+        res.setHeader("Content-Disposition", 'attachment; filename="despesas.xlsx"')
+        res.send(buffer)
     } catch (error) {
-        res.status(500).json({message: "Erro interno no servidor."})
+        console.error("Erro ao gerar Excel de despesas:", error)
+        res.status(500).json({ message: "Erro interno no servidor." })
     }
-} 
+}

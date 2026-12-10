@@ -91,16 +91,21 @@ const Expense = () => {
 
   // Baixar relatório de despesas
   const handleDownloadExpenseDetails = async () => {
-    try {
-      const response = await axiosInstance.get(API_PATHS.EXPENSE.DOWNLOAD_EXPENSE, {
-        responseType: "blob",
-      })
-      downloadBlob(response.data, "despesas.xlsx")
-    } catch (error) {
-      console.error("Erro ao baixar relatório de despesas:", error.response?.data?.message || error.message)
-      toast.error("Não foi possível baixar o relatório de despesas. Tente novamente.")
-    }
-  };
+  if (!expenseData || expenseData.length === 0) {
+    toast.error("Não há despesas para exportar.")
+    return
+  }
+
+  try {
+    const response = await axiosInstance.get(API_PATHS.EXPENSE.DOWNLOAD_EXPENSE, {
+      responseType: "blob",
+    })
+    downloadBlob(response.data, "despesas.xlsx")
+  } catch (error) {
+    console.error("Erro ao baixar relatório de despesas:", error.message)
+    toast.error(await getErrorMessage(error))
+  }
+}
 
   useEffect(() => {
     fetchExpenseDetails();

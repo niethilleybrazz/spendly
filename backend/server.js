@@ -39,5 +39,17 @@ app.get("/{*splat}", (req, res) => {
     res.sendFile(path.join(distPath, "index.html"))
 })
 
+app.use((err, req, res, next) => {
+    if (res.headersSent) return next(err)
+
+    // JSON malformado no body (erro do express.json)
+    if (err.type === "entity.parse.failed") {
+        return res.status(400).json({ message: "JSON inválido na requisição." })
+    }
+
+    console.error(err) // log completo só no servidor
+    res.status(500).json({ message: "Erro interno no servidor." })
+})
+
 const PORT = process.env.PORT || 5000
 app.listen(PORT, () => console.log(`Server running on port ${PORT}`))
