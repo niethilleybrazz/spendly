@@ -1,0 +1,20 @@
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    env_file:
+      - ./backend/.env
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+
+  frontend:
+    build: ./frontend/spendly
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend/spendly:/app
+      - /app/node_modules
+    depends_on:
+      - backend
