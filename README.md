@@ -4,17 +4,21 @@
 
 **[Ver demonstração →](https://spendly-o2va.onrender.com)**
 
+> O servidor da demonstração pode levar cerca de um minuto para responder no primeiro acesso (hospedagem gratuita). Depois disso, a navegação é normal.
+
+![Painel do Spendly](docs/painel.png)
+
 ## Sobre
 
-Spendly é uma aplicação web full-stack para controle de finanças pessoais. O usuário registra receitas e despesas e acompanha a evolução do seu saldo em um painel com gráficos.
+Spendly é uma aplicação web full-stack para controle de finanças pessoais. Cada usuário tem a própria conta, registra receitas e despesas e acompanha a evolução do saldo em um painel com gráficos.
 
 ## Funcionalidades
 
-- Cadastro e login com autenticação JWT
-- Foto de perfil
-- Registro de receitas e despesas, com ícone (emoji) por categoria
-- Painel com saldo, últimas transações e despesas dos últimos 30 dias
-- Gráficos de linha, barras e pizza
+- Cadastro e login com autenticação JWT e senhas protegidas com bcrypt
+- Painel individual por usuário, com foto de perfil
+- Registro de receitas e despesas por categoria
+- Resumo com saldo total, total de receitas, total de despesas e transações recentes
+- Gráficos de linha, barras e pizza (despesas dos últimos 30 dias e receitas dos últimos 60 dias)
 - Exportação de receitas e despesas para Excel
 
 ## Tecnologias
@@ -24,27 +28,36 @@ Spendly é uma aplicação web full-stack para controle de finanças pessoais. O
 | Front-end | React 19, Vite, Tailwind CSS, React Router, Recharts, Axios |
 | Back-end | Node.js, Express, JWT, bcrypt, Multer |
 | Banco de dados | MongoDB (Mongoose) |
-| Deploy | Render |
+| Infraestrutura | Docker Compose (desenvolvimento), Render (deploy) |
 
 ## Como executar
-
-**Pré-requisitos:** Node.js 20+ e uma instância do MongoDB (local ou Atlas).
 
 ```bash
 git clone https://github.com/niethilleybrazz/spendly.git
 cd spendly
 ```
 
-Crie o arquivo `backend/.env`:
+Crie o arquivo `backend/.env` a partir do exemplo abaixo:
 
 ```env
 MONGO_URI=sua_string_de_conexao
 JWT_SECRET=uma_chave_secreta
 PORT=8000
-CLIENT_URL=http://localhost:8000
+CLIENT_URL=http://localhost:5173
 ```
 
-### Desenvolvimento
+### Com Docker (recomendado)
+
+```bash
+docker compose up --build
+```
+
+- Interface: `http://localhost:5173`
+- API: `http://localhost:8000`
+
+### Sem Docker
+
+**Pré-requisitos:** Node.js 20+ e uma instância do MongoDB (local ou Atlas).
 
 ```bash
 # terminal 1: API
@@ -108,7 +121,13 @@ spendly/
         └── utils/
 ```
 
+## Próximos passos
+
+- [ ] Testes automatizados no back-end e no front-end
+- [ ] Migração para TypeScript
+- [ ] Armazenamento das fotos de perfil em nuvem
+
 ## Autora
 
 **Niethilley Alves Braz Pereira**
-[GitHub](https://github.com/niethilleybrazz)
+[GitHub](https://github.com/niethilleybrazz) · [LinkedIn](https://linkedin.com/in/niethilleybraz)
